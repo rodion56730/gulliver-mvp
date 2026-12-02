@@ -146,22 +146,29 @@ function formPage() {
   });
 }
 
-function locationAndPhotos(object) {
+function locationAndPhotos(object, index) {
   if (!object.map) return '';
   const {district, x, y} = object.map;
+  const stripId = "room-photos-" + index;
   const photos = (object.photos ?? []).filter(({file}) => /^[a-z0-9][a-z0-9-]*\.(jpg|jpeg|png|webp)$/i.test(file));
   return `
     <section class="object-media">
       <h4>На карте Москвы</h4>
       <figure class="district-map">
         <div class="city-scheme" aria-hidden="true">
-          <img src="./photos/moscow-map.webp" width="544" height="280" alt="">
-          <span class="map-pin" style="--map-x:${x}%;--map-y:${y}%"></span>
+          <img src="./photos/moscow-map.png" width="1080" height="512" alt="">
+          <span class="map-pin" style="--map-x:${x}%;--map-y:${y * 280 / 260}%"></span>
         </div>
         <figcaption><strong>${safe(district)}</strong><small>Примерное расположение учебного объекта</small></figcaption>
       </figure>
-      <h4>Фото помещения</h4>
-      ${photos.length ? `<ul class="room-photos">${photos.map(({file, label}) => `
+      <div class="photo-heading">
+        <h4 id="${stripId}-title">Фото помещения</h4>
+        ${photos.length > 1 ? `<div class="photo-controls">
+          <button type="button" class="photo-step" data-photo-step="-1" aria-controls="${stripId}" aria-label="Предыдущее фото" disabled>‹</button>
+          <button type="button" class="photo-step" data-photo-step="1" aria-controls="${stripId}" aria-label="Следующее фото">›</button>
+        </div>` : ''}
+      </div>
+      ${photos.length ? `<ul class="room-photos" id="${stripId}" aria-labelledby="${stripId}-title" tabindex="0">${photos.map(({file, label}) => `
         <li><figure><a href="./photos/${safe(file)}" target="_blank" rel="noopener" aria-label="Открыть фото: ${safe(label)}">
           <img src="./photos/${safe(file)}" alt="${safe(label)}" loading="lazy">
         </a><figcaption>${safe(label)}</figcaption></figure></li>`).join('')}</ul>`
@@ -200,12 +207,30 @@ function resultPage(sample) {
               <span class="caption">Требование: ${safe(item.wanted ?? item.context ?? 'Не обязательно')}<br>Учебные данные · ${safe(demo.checked)}</span>
             </dd>`).join('')}</dl>
           </details>
-          ${locationAndPhotos(object)}
+          ${locationAndPhotos(object, index)}
         </article>`;
       }).join('')}</div>
       <p class="caption result-actions">Подготовка включает ремонт, оборудование и обустройство. Эти разовые расходы показаны отдельно от порога покрытия текущих расходов.</p>
       <div class="actions result-actions">${sample ? link('demo','Попробовать демо') : link('demo','Изменить требования')}</div>
     </section>`;
+  for (const controls of root.querySelectorAll('.photo-controls')) {
+    const [previous, next] = controls.querySelectorAll('button');
+    const strip = document.getElementById(next.getAttribute('aria-controls'));
+    const updateButtons = () => {
+      previous.disabled = strip.scrollLeft <= 4;
+      next.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1;
+    };
+    strip.addEventListener('scroll', updateButtons, {passive:true});
+    controls.addEventListener('click', event => {
+      const button = event.target.closest('button[data-photo-step]');
+      if (!button) return;
+      const [first, second] = strip.children;
+      const step = second.offsetLeft - first.offsetLeft;
+      const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      strip.scrollBy({left:step * Number(button.dataset.photoStep), behavior});
+    });
+    updateButtons();
+  }
   root.querySelector('.mobile-comparison').addEventListener('click', event => {
     const button = event.target.closest('button[data-object]');
     if (!button) return;
