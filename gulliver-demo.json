@@ -27,10 +27,23 @@
       "competition": "Средняя конкуренция.",
       "map": {
         "district": "Пресненский район",
-        "x": 24,
-        "y": 53
+        "x": 34,
+        "y": 46
       },
-      "photos": []
+      "photos": [
+        {
+          "file": "object-a-1.jpg",
+          "label": "Фото 1"
+        },
+        {
+          "file": "object-a-2.jpg",
+          "label": "Фото 2"
+        },
+        {
+          "file": "object-a-3.png",
+          "label": "Фото 3"
+        }
+      ]
     },
     {
       "name": "Объект Б",
@@ -45,10 +58,23 @@
       "competition": "Низкая конкуренция.",
       "map": {
         "district": "Сокольники",
-        "x": 69,
+        "x": 62,
         "y": 24
       },
-      "photos": []
+      "photos": [
+        {
+          "file": "object-b-1.jpg",
+          "label": "Фото 1"
+        },
+        {
+          "file": "object-b-2.webp",
+          "label": "Фото 2"
+        },
+        {
+          "file": "object-b-3.webp",
+          "label": "Фото 3"
+        }
+      ]
     },
     {
       "name": "Объект В",
@@ -63,8 +89,8 @@
       "competition": "Низкая конкуренция.",
       "map": {
         "district": "Даниловский район",
-        "x": 59,
-        "y": 81
+        "x": 55,
+        "y": 75
       },
       "photos": []
     }

@@ -155,11 +155,10 @@ function locationAndPhotos(object) {
       <h4>На карте Москвы</h4>
       <figure class="district-map">
         <div class="city-scheme" aria-hidden="true">
-          <span class="map-north">С</span>
-          <span class="map-centre">Кремль</span>
+          <img src="./photos/moscow-map.webp" width="544" height="280" alt="">
           <span class="map-pin" style="--map-x:${x}%;--map-y:${y}%"></span>
         </div>
-        <figcaption><strong>${safe(district)}</strong><small>Условная точка на схеме Москвы</small></figcaption>
+        <figcaption><strong>${safe(district)}</strong><small>Примерное расположение учебного объекта</small></figcaption>
       </figure>
       <h4>Фото помещения</h4>
       ${photos.length ? `<ul class="room-photos">${photos.map(({file, label}) => `
