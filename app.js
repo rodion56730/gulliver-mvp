@@ -171,7 +171,7 @@ function locationAndPhotos(object, index) {
       ${photos.length ? `<ul class="room-photos" id="${stripId}" aria-labelledby="${stripId}-title" tabindex="0">${photos.map(({file, label}) => `
         <li><figure><a href="./photos/${safe(file)}" target="_blank" rel="noopener" aria-label="Открыть фото: ${safe(label)}">
           <img src="./photos/${safe(file)}" alt="${safe(label)}" loading="lazy">
-        </a><figcaption>${safe(label)}</figcaption></figure></li>`).join('')}</ul>`
+        </a></figure></li>`).join('')}</ul>`
         : '<p class="photo-empty">Фото пока не добавлены</p>'}
     </section>`;
 }
@@ -195,18 +195,20 @@ function resultPage(sample) {
       <div class="cards">${results.map(({object, report}, index) => {
         const reasons = [...report.restrictions.map(item => item.fail), ...report.unknown.map(item => item.question)];
         return `<article class="card" id="object-${index}" tabindex="-1">
-          <h3>${safe(object.name)}</h3><p class="caption">${safe(object.location)}</p>
-          ${badge(status[report.result],report.result)}
-          <p class="metric">${report.orders == null ? 'Нужны данные для расчёта' : number.format(report.orders) + ' зак. / день'}</p>
-          <p class="caption">Порог покрытия текущих расходов</p>
-          ${reasons.length ? '<ul>' + reasons.map(reason => '<li>' + safe(reason) + '</li>').join('') + '</ul>' : '<p>Обязательные требования выполнены.</p>'}
-          <details class="criteria"${sample ? ' open' : ''}>
-            <summary>Пояснения по объекту</summary>
-            <dl>${report.criteria.map(item => `<dt>${safe(item.label)}</dt><dd>
-              ${safe(item.value == null ? 'Уточнить' : item.display(item.value))}<br>
-              <span class="caption">Требование: ${safe(item.wanted ?? item.context ?? 'Не обязательно')}<br>Учебные данные · ${safe(demo.checked)}</span>
-            </dd>`).join('')}</dl>
-          </details>
+          <div class="card-overview">
+            <h3>${safe(object.name)}</h3><p class="caption">${safe(object.location)}</p>
+            ${badge(status[report.result],report.result)}
+            <p class="metric">${report.orders == null ? 'Нужны данные для расчёта' : number.format(report.orders) + ' зак. / день'}</p>
+            <p class="caption">Порог покрытия текущих расходов</p>
+            ${reasons.length ? '<ul>' + reasons.map(reason => '<li>' + safe(reason) + '</li>').join('') + '</ul>' : '<p>Обязательные требования выполнены.</p>'}
+            <details class="criteria"${sample ? ' open' : ''}>
+              <summary>Пояснения по объекту</summary>
+              <dl>${report.criteria.map(item => `<dt>${safe(item.label)}</dt><dd>
+                ${safe(item.value == null ? 'Уточнить' : item.display(item.value))}<br>
+                <span class="caption">Требование: ${safe(item.wanted ?? item.context ?? 'Не обязательно')}<br>Учебные данные · ${safe(demo.checked)}</span>
+              </dd>`).join('')}</dl>
+            </details>
+          </div>
           ${locationAndPhotos(object, index)}
         </article>`;
       }).join('')}</div>

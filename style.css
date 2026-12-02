@@ -244,6 +244,7 @@ h3 { letter-spacing: -.025em; }
   text-align: center;
 }
 .photo-heading {
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -270,6 +271,7 @@ h3 { letter-spacing: -.025em; }
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 88%;
+  align-items: start;
   gap: 8px;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
@@ -292,4 +294,13 @@ h3 { letter-spacing: -.025em; }
   border-radius: 4px;
   background: #e8eee1;
 }
-.room-photos figcaption { margin-top: 4px; color: var(--muted); font-size: .85rem; }
+
+@media screen and (min-width: 851px) {
+  .cards { row-gap: 0; }
+  .cards > .card {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    align-items: start;
+  }
+}
