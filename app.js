@@ -22,7 +22,13 @@ const fields = [
 
 const safe = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
-const badge = (text, type) => '<span class="badge ' + type + '">' + safe(text) + '</span>';
+const statusIcons = {ok:'status-check.svg', ask:'status-question.svg', stop:'status-attention.svg'};
+const badge = (text, type) => {
+  const icon = statusIcons[type];
+  return '<span class="badge ' + type + '">' +
+    (icon ? '<img src="./' + icon + '" alt="" width="18" height="18">' : '') +
+    safe(text) + '</span>';
+};
 const link = (href, label, secondary = false) => '<a class="button' + (secondary ? ' secondary' : '') + '" href="#' + href + '">' + label + '</a>';
 
 function assess(profile, object) {
@@ -60,8 +66,8 @@ function home() {
           <div><p class="caption">Фрагмент отчёта</p><h2 id="sample-title">Объект Б</h2></div>
           ${badge('Демо','neutral')}
         </div>
-        <div class="storefront" aria-hidden="true">
-          <div class="facade"><i></i><i></i><i></i></div>
+        <div class="scan-figure">
+          <img src="./robot-scan.svg" alt="" width="800" height="690">
         </div>
         <div class="inspection">
           <div class="row"><span>Аренда с платежами</span><strong>110 000 ₽ / мес.</strong></div>
