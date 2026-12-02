@@ -1,0 +1,9 @@
+{
+  "profile": {"format":"Кофе и напитки навынос","city":"Москва","rent":150000,"minArea":20,"maxArea":35,"power":12,"water":"yes","sign":"yes","setup":1200000,"days":30,"expenses":180000,"margin":180},
+  "objects":[
+    {"name":"Объект А","location":"У входа в деловой квартал","rent":130000,"area":28,"power":15,"water":true,"sign":true,"setup":850000,"visibility":"Хорошая. Вход виден с улицы.","competition":"Средняя конкуренция."},
+    {"name":"Объект Б","location":"На жилой улице","rent":110000,"area":25,"power":null,"water":true,"sign":null,"setup":700000,"visibility":"Средняя. Вход находится в стороне от потока.","competition":"Низкая конкуренция."},
+    {"name":"Объект В","location":"На оживлённой улице","rent":165000,"area":32,"power":10,"water":true,"sign":true,"setup":1100000,"visibility":"Хорошая. Вход выходит на улицу.","competition":"Низкая конкуренция."}
+  ],
+  "checked":"02.12.2026"
+}
