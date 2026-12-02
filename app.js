@@ -146,6 +146,30 @@ function formPage() {
   });
 }
 
+function locationAndPhotos(object) {
+  if (!object.map) return '';
+  const {district, x, y} = object.map;
+  const photos = (object.photos ?? []).filter(({file}) => /^[a-z0-9][a-z0-9-]*\.(jpg|jpeg|png|webp)$/i.test(file));
+  return `
+    <section class="object-media">
+      <h4>На карте Москвы</h4>
+      <figure class="district-map">
+        <div class="city-scheme" aria-hidden="true">
+          <span class="map-north">С</span>
+          <span class="map-centre">Кремль</span>
+          <span class="map-pin" style="--map-x:${x}%;--map-y:${y}%"></span>
+        </div>
+        <figcaption><strong>${safe(district)}</strong><small>Условная точка на схеме Москвы</small></figcaption>
+      </figure>
+      <h4>Фото помещения</h4>
+      ${photos.length ? `<ul class="room-photos">${photos.map(({file, label}) => `
+        <li><figure><a href="./photos/${safe(file)}" target="_blank" rel="noopener" aria-label="Открыть фото: ${safe(label)}">
+          <img src="./photos/${safe(file)}" alt="${safe(label)}" loading="lazy">
+        </a><figcaption>${safe(label)}</figcaption></figure></li>`).join('')}</ul>`
+        : '<p class="photo-empty">Фото пока не добавлены</p>'}
+    </section>`;
+}
+
 function resultPage(sample) {
   const profile = sample ? demo.profile : editedDemo;
   const results = demo.objects.map(object => ({object, report: assess(profile, object)}));
@@ -177,6 +201,7 @@ function resultPage(sample) {
               <span class="caption">Требование: ${safe(item.wanted ?? item.context ?? 'Не обязательно')}<br>Учебные данные · ${safe(demo.checked)}</span>
             </dd>`).join('')}</dl>
           </details>
+          ${locationAndPhotos(object)}
         </article>`;
       }).join('')}</div>
       <p class="caption result-actions">Подготовка включает ремонт, оборудование и обустройство. Эти разовые расходы показаны отдельно от порога покрытия текущих расходов.</p>
