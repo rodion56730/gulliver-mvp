@@ -4,6 +4,7 @@ const money = value => number.format(value) + ' ₽';
 const status = {ok:'Подходит по проверенным условиям', ask:'Нужно уточнить', stop:'Есть ограничение'};
 let demo;
 let editedDemo;
+let requestPreviewComplete = false;
 
 const fields = [
   ['format','Формат заведения',['Кофе и напитки навынос']],
@@ -59,7 +60,7 @@ function home() {
         <p class="scope">Кофе и напитки навынос в Москве</p>
         <h1>Сравните помещения для следующей точки</h1>
         <p class="lead">Проверьте аренду, мощность и затраты на подготовку. Узнайте, что стоит уточнить у арендодателя до переговоров.</p>
-        <div class="actions">${link('demo','Попробовать демо')}</div>
+        <div class="actions">${link('request','Оценить помещение')}${link('demo','Попробовать демо',true)}</div>
       </div>
       <aside class="preview" aria-labelledby="sample-title">
         <div class="sheet-heading">
@@ -95,6 +96,72 @@ function field(key, label, kind, value, options = {}) {
       ' value="' + safe(value) + '">';
   return '<div class="field"><label for="' + id + '">' + label + '</label>' + control +
     '<span class="error" id="' + id + '-error"></span></div>';
+}
+
+function requestPage() {
+  requestPreviewComplete = false;
+  root.innerHTML = `
+    <section class="screen form">
+      <p class="caption">Демо-заявка</p>
+      <h1 tabindex="-1">Оценить помещение</h1>
+      <p class="lead">Вставьте ссылку на объявление Циан и укажите email для отчёта.</p>
+      <form class="panel request-form" novalidate>
+        ${field('cian','Ссылка на объявление Циан','url','',{required:true})}
+        ${field('email','Email для отчёта','email','',{required:true})}
+        <p class="caption">В демо можно указать тестовый email. Данные не отправляются.</p>
+        <div class="actions"><button type="submit" class="button">Запросить отчёт</button></div>
+      </form>
+    </section>
+  `;
+  const form = root.querySelector('form');
+  const cian = form.elements.namedItem('cian');
+  const email = form.elements.namedItem('email');
+  cian.placeholder = 'https://www.cian.ru/…';
+  email.placeholder = 'name@example.com';
+  email.autocomplete = 'email';
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    let listing;
+    try {
+      listing = new URL(cian.value.trim());
+    } catch {
+      listing = null;
+    }
+    const validListing = listing?.protocol === 'https:' &&
+      (listing.hostname === 'cian.ru' || listing.hostname.endsWith('.cian.ru')) &&
+      listing.pathname !== '/' && !listing.username && !listing.password;
+    const checks = [
+      [cian, validListing ? '' : 'Введите полную HTTPS-ссылку на объявление Циан.'],
+      [email, email.validity.valid ? '' : 'Укажите email, например name@example.com.'],
+    ];
+    for (const [input, message] of checks) {
+      input.setAttribute('aria-invalid', String(Boolean(message)));
+      document.getElementById(input.id + '-error').textContent = message;
+    }
+    const firstError = checks.find(([,message]) => message);
+    if (firstError) {
+      firstError[0].focus();
+      return;
+    }
+    requestPreviewComplete = true;
+    location.hash = 'request-preview';
+  });
+}
+
+function requestPreviewPage() {
+  if (!requestPreviewComplete) {
+    requestPage();
+    return;
+  }
+  root.innerHTML = `
+    <section class="screen form">
+      <p class="caption">Демо-заявка</p>
+      <h1 tabindex="-1">Ожидайте отчёт на почте</h1>
+      <p class="lead">Так выглядит подтверждение в пилоте. В демо заявка не отправляется и письмо не придёт.</p>
+      <div class="actions">${link('sample','Увидеть демо-отчёт')}</div>
+    </section>
+  `;
+  root.querySelector('h1').focus({preventScroll:true});
 }
 
 function formPage() {
@@ -254,6 +321,8 @@ async function render() {
       if (location.hash.slice(1) !== route) return;
     }
     switch (route) {
+      case 'request': requestPage(); break;
+      case 'request-preview': requestPreviewPage(); break;
       case 'demo': formPage(); break;
       case 'compare': resultPage(false); break;
       case 'sample': resultPage(true); break;
