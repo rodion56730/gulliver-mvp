@@ -5,6 +5,7 @@ const status = {ok:'Подходит по проверенным условия�
 let demo;
 let editedDemo;
 let requestPreviewComplete = false;
+const reportContact = {cian:'', email:''};
 
 const fields = [
   ['format','Формат заведения',['Кофе и напитки навынос']],
@@ -60,7 +61,7 @@ function home() {
         <p class="scope">Кофе и напитки навынос в Москве</p>
         <h1>Сравните помещения для следующей точки</h1>
         <p class="lead">Проверьте аренду, мощность и затраты на подготовку. Узнайте, что стоит уточнить у арендодателя до переговоров.</p>
-        <div class="actions">${link('request','Оценить помещение')}${link('demo','Попробовать демо',true)}</div>
+        <div class="actions">${link('demo','Оценить помещение')}</div>
       </div>
       <aside class="preview" aria-labelledby="sample-title">
         <div class="sheet-heading">
@@ -98,59 +99,20 @@ function field(key, label, kind, value, options = {}) {
     '<span class="error" id="' + id + '-error"></span></div>';
 }
 
-function requestPage() {
-  requestPreviewComplete = false;
-  root.innerHTML = `
-    <section class="screen form">
-      <p class="caption">Демо-заявка</p>
-      <h1 tabindex="-1">Оценить помещение</h1>
-      <p class="lead">Вставьте ссылку на объявление Циан и укажите email для отчёта.</p>
-      <form class="panel request-form" novalidate>
-        ${field('cian','Ссылка на объявление Циан','url','',{required:true})}
-        ${field('email','Email для отчёта','email','',{required:true})}
-        <p class="caption">В демо можно указать тестовый email. Данные не отправляются.</p>
-        <div class="actions"><button type="submit" class="button">Запросить отчёт</button></div>
-      </form>
-    </section>
-  `;
-  const form = root.querySelector('form');
-  const cian = form.elements.namedItem('cian');
-  const email = form.elements.namedItem('email');
-  cian.placeholder = 'https://www.cian.ru/…';
-  email.placeholder = 'name@example.com';
-  email.autocomplete = 'email';
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    let listing;
-    try {
-      listing = new URL(cian.value.trim());
-    } catch {
-      listing = null;
-    }
-    const validListing = listing?.protocol === 'https:' &&
-      (listing.hostname === 'cian.ru' || listing.hostname.endsWith('.cian.ru')) &&
-      listing.pathname !== '/' && !listing.username && !listing.password;
-    const checks = [
-      [cian, validListing ? '' : 'Введите полную HTTPS-ссылку на объявление Циан.'],
-      [email, email.validity.valid ? '' : 'Укажите email, например name@example.com.'],
-    ];
-    for (const [input, message] of checks) {
-      input.setAttribute('aria-invalid', String(Boolean(message)));
-      document.getElementById(input.id + '-error').textContent = message;
-    }
-    const firstError = checks.find(([,message]) => message);
-    if (firstError) {
-      firstError[0].focus();
-      return;
-    }
-    requestPreviewComplete = true;
-    location.hash = 'request-preview';
-  });
+function isCianListing(value) {
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === 'https:' &&
+      (url.hostname === 'cian.ru' || url.hostname.endsWith('.cian.ru')) &&
+      url.pathname !== '/' && !url.username && !url.password;
+  } catch {
+    return false;
+  }
 }
 
 function requestPreviewPage() {
   if (!requestPreviewComplete) {
-    requestPage();
+    location.replace('#demo');
     return;
   }
   root.innerHTML = `
@@ -172,31 +134,49 @@ function formPage() {
     <section class="screen">
       <p class="caption">Учебные объекты</p>
       <h1>Требования к помещению</h1>
-      <p class="lead">Измените вводные и сравните три учебных объекта.</p>
+      <p class="lead">Укажите требования к помещению. Можно сравнить учебные объекты или пройти демо-заявку по ссылке на Циан.</p>
       <form class="form" novalidate>
         <section class="panel"><h2>Формат и помещение</h2><div class="fields">${assessmentFields.join('')}</div></section>
         <section class="panel"><h2>Данные для безубыточности</h2><p class="caption">По желанию. Укажите остаток с заказа после переменных расходов.</p><div class="fields">${economicsFields.join('')}</div></section>
+        <section class="panel">
+          <h2>Объявление и email</h2>
+          <p class="caption">Для запроса отчёта. В демо можно указать тестовый email, данные не отправляются.</p>
+          <div class="fields">
+            ${field('cian','Ссылка на объявление Циан','url',reportContact.cian)}
+            ${field('email','Email для отчёта','email',reportContact.email)}
+          </div>
+        </section>
         <div class="actions">
-          <button class="button" type="submit">Сравнить помещения</button>
+          <button class="button" type="submit" value="compare">Сравнить помещения</button>
+          <button class="button secondary" type="submit" value="request">Запросить отчёт</button>
           <button class="button secondary" type="button" id="reset-profile">Вернуть учебный профиль</button>
         </div>
       </form>
     </section>`;
   const form = root.querySelector('form');
+  const cian = form.elements.namedItem('cian');
+  const email = form.elements.namedItem('email');
+  cian.placeholder = 'https://www.cian.ru/…';
+  email.placeholder = 'name@example.com';
+  email.autocomplete = 'email';
   const track = () => {
     for (const input of form.querySelectorAll('input,select')) {
-      values[input.name] = input.value === '' ? null : input.type === 'number' ? Number(input.value) : input.value;
+      if (input === cian || input === email) reportContact[input.name] = input.value;
+      else values[input.name] = input.value === '' ? null : input.type === 'number' ? Number(input.value) : input.value;
     }
   };
   form.addEventListener('input', track);
   form.addEventListener('submit', event => {
     event.preventDefault();
     track();
+    const requesting = event.submitter?.value === 'request';
     let firstError;
     for (const input of form.querySelectorAll('input,select')) {
       let error = input.validationMessage;
       if (input.required && !String(input.value).trim()) error = 'Заполните это поле.';
       if (input.name === 'maxArea' && values.minArea != null && values.maxArea != null && values.maxArea < values.minArea) error = 'Максимальная площадь меньше минимальной.';
+      if (input === cian) error = requesting && !isCianListing(cian.value) ? 'Введите полную HTTPS-ссылку на объявление Циан.' : '';
+      if (input === email) error = requesting && (!email.value.trim() || !email.validity.valid) ? 'Укажите email, например name@example.com.' : '';
       document.getElementById(input.id + '-error').textContent = error;
       input.setAttribute('aria-invalid', String(Boolean(error)));
       if (error && !firstError) firstError = input;
@@ -205,7 +185,8 @@ function formPage() {
       firstError.focus();
       return;
     }
-    location.hash = 'compare';
+    if (requesting) requestPreviewComplete = true;
+    location.hash = requesting ? 'request-preview' : 'compare';
   });
   document.getElementById('reset-profile')?.addEventListener('click', () => {
     editedDemo = {...demo.profile};
@@ -312,7 +293,7 @@ function resultPage(sample) {
 async function render() {
   try {
     const route = location.hash.slice(1);
-    if (['demo','sample','compare'].includes(route) && !demo) {
+    if (['demo','request','sample','compare'].includes(route) && !demo) {
       root.innerHTML = '<p class="screen" role="status">Загружаем учебные данные…</p>';
       const response = await fetch('./gulliver-demo.json');
       if (!response.ok) throw new Error('Не удалось загрузить учебные данные.');
@@ -321,7 +302,7 @@ async function render() {
       if (location.hash.slice(1) !== route) return;
     }
     switch (route) {
-      case 'request': requestPage(); break;
+      case 'request': formPage(); break;
       case 'request-preview': requestPreviewPage(); break;
       case 'demo': formPage(); break;
       case 'compare': resultPage(false); break;
